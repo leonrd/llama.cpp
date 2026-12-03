@@ -80,7 +80,8 @@ llama_kv_cache::llama_kv_cache(
     const  layer_reuse_cb & reuse,
     const  layer_share_cb & share,
                const char * name_tag,
-                     bool   is_indexer) :
+                     bool   is_indexer,
+                     bool   prefer_host) :
     model(model), hparams(hparams), v_trans(v_trans),
     n_seq_max(n_seq_max), n_stream(unified ? 1 : n_seq_max), n_swa(n_swa), is_indexer(is_indexer),
     attn_rot_bufs(no_alloc), swa_type(swa_type), ctxs_bufs(no_alloc),
@@ -273,11 +274,23 @@ llama_kv_cache::llama_kv_cache(
         }
     }
 
+
     // allocate the tensors and initialize the buffers to avoid NaNs in the padding
     for (auto & [buft, ctx] : ctx_map) {
+        const char* prev_GGML_VK_PREFER_HOST_MEMORY = getenv("GGML_VK_PREFER_HOST_MEMORY");
+        if (prefer_host) {
+            setenv("GGML_VK_PREFER_HOST_MEMORY", "1", true);
+        }
         ggml_backend_buffer_t buf = ctxs_bufs.emplace(std::move(ctx), buft, "kv cache");
 
         LLAMA_LOG_INFO("%s: %10s KV buffer size = %8.2f MiB\n", __func__, ggml_backend_buffer_name(buf), ggml_backend_buffer_get_size(buf)/1024.0/1024.0);
+        if (prefer_host) {
+            if (!prev_GGML_VK_PREFER_HOST_MEMORY) {
+                unsetenv("GGML_VK_PREFER_HOST_MEMORY");
+            } else {
+                setenv("GGML_VK_PREFER_HOST_MEMORY", prev_GGML_VK_PREFER_HOST_MEMORY, true);
+            }
+        }
     }
 
     {
