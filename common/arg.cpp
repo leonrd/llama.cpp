@@ -240,6 +240,21 @@ static void parse_tensor_buffer_overrides(const std::string & value, std::vector
          if (host_buft) {
             buft_list[ggml_backend_buft_name(host_buft)] = host_buft;
         }
+        // add the device extra buffer type (if any)
+        ggml_backend_reg_t reg = ggml_backend_dev_backend_reg(dev);
+        if (reg) {
+            auto ggml_backend_dev_get_extra_bufts_fn = (ggml_backend_dev_get_extra_bufts_t)
+                ggml_backend_reg_get_proc_address(reg, "ggml_backend_dev_get_extra_bufts");
+
+            if (ggml_backend_dev_get_extra_bufts_fn) {
+                ggml_backend_buffer_type_t * extra_bufts = ggml_backend_dev_get_extra_bufts_fn(dev);
+                while (extra_bufts && *extra_bufts) {
+                    auto * extra_buft = *extra_bufts;
+                    buft_list[ggml_backend_buft_name(extra_buft)] = extra_buft;
+                    ++extra_bufts;
+                }
+            }
+        }
     }
 
     for (const auto & override : string_split<std::string>(value, ',')) {
