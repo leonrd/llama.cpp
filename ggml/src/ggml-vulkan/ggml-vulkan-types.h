@@ -1227,6 +1227,8 @@ struct vk_device_struct {
     vk_buffer iq_grid_buf;
 
     ggml_backend_buffer_type buffer_type;
+    ggml_backend_buffer_type buffer_type_prefer_host_memory;
+    std::vector<ggml_backend_buffer_type_t> extra_buffer_types;
 
     bool disable_fusion;
     bool spirv_opt;
