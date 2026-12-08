@@ -7,6 +7,7 @@ inline std::ostream & operator<<(std::ostream & os, vk::Buffer buffer) {
 
 // shared globals
 extern ggml_backend_buffer_type_i ggml_backend_vk_buffer_type_interface;
+extern ggml_backend_buffer_type_i ggml_backend_vk_buffer_type_prefer_host_memory_interface;
 extern bool vk_memory_logger_enabled;
 extern bool vk_perf_logger_enabled;
 extern bool vk_perf_logger_concurrent;
@@ -43,7 +44,7 @@ bool ggml_vk_flash_attn_coopmat_shmem_support(const vk_device& device, const vk_
 
 // buffers
 vk_buffer ggml_vk_create_buffer_check(vk_device& device, size_t size, vk::MemoryPropertyFlags req_flags, vk::MemoryPropertyFlags fallback_flags = vk::MemoryPropertyFlags(0));
-vk_buffer ggml_vk_create_buffer_device(vk_device& device, size_t size);
+vk_buffer ggml_vk_create_buffer_device(vk_device& device, size_t size, bool prefer_host_memory = false);
 void ggml_vk_destroy_buffer(vk_buffer& buf);
 void * ggml_vk_host_malloc(size_t size);
 void ggml_vk_host_free(void * ptr);
@@ -237,7 +238,9 @@ void ggml_backend_vk_buffer_get_tensor_n(ggml_backend_buffer_t buffer, const ggm
 bool ggml_backend_vk_buffer_cpy_tensor_n(ggml_backend_buffer_t buffer, const ggml_tensor * const * srcs, ggml_tensor * const * dsts, size_t n_tensors);
 void ggml_backend_vk_buffer_clear(ggml_backend_buffer_t buffer, uint8_t value);
 const char * ggml_backend_vk_buffer_type_name(ggml_backend_buffer_type_t buft);
+const char * ggml_backend_vk_buffer_type_prefer_host_memory_name(ggml_backend_buffer_type_t buft);
 ggml_backend_buffer_t ggml_backend_vk_buffer_type_alloc_buffer(ggml_backend_buffer_type_t buft, size_t size);
+ggml_backend_buffer_t ggml_backend_vk_buffer_type_prefer_host_memory_alloc_buffer(ggml_backend_buffer_type_t buft, size_t size);
 size_t ggml_backend_vk_buffer_type_get_alignment(ggml_backend_buffer_type_t buft);
 size_t ggml_backend_vk_buffer_type_get_max_size(ggml_backend_buffer_type_t buft);
 size_t ggml_backend_vk_buffer_type_get_alloc_size(ggml_backend_buffer_type_t buft, const ggml_tensor * tensor);

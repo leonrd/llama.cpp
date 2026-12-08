@@ -36,6 +36,17 @@ ggml_backend_buffer_type_i ggml_backend_vk_buffer_type_interface = {
     /* .is_host             = */ NULL,
 };
 
+ggml_backend_buffer_type_i ggml_backend_vk_buffer_type_prefer_host_memory_interface = {
+    /* .get_name            = */ ggml_backend_vk_buffer_type_prefer_host_memory_name,
+    /* .alloc_buffer        = */ ggml_backend_vk_buffer_type_prefer_host_memory_alloc_buffer,
+    /* .alloc_buffer_n      = */ NULL,
+    /* .get_alignment       = */ ggml_backend_vk_buffer_type_get_alignment,
+    /* .get_max_size        = */ ggml_backend_vk_buffer_type_get_max_size,
+    /* .get_alloc_size      = */ ggml_backend_vk_buffer_type_get_alloc_size,
+    /* .get_alloc_size_n    = */ NULL,
+    /* .is_host             = */ NULL,
+};
+
 static std::vector<uint32_t> ggml_vk_find_memory_properties(const vk::PhysicalDeviceMemoryProperties* mem_props, vk::MemoryRequirements* mem_req, vk::MemoryPropertyFlags flags) {
     std::vector<uint32_t> indices;
 
@@ -216,10 +227,10 @@ vk_buffer ggml_vk_create_buffer_check(vk_device& device, size_t size, vk::Memory
     }
 }
 
-vk_buffer ggml_vk_create_buffer_device(vk_device& device, size_t size) {
+vk_buffer ggml_vk_create_buffer_device(vk_device& device, size_t size, bool prefer_host_memory) {
     vk_buffer buf;
     try {
-        if (device->prefer_host_memory) {
+        if (device->prefer_host_memory || prefer_host_memory) {
             buf = ggml_vk_create_buffer(device, size, {vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent,
                                                        vk::MemoryPropertyFlagBits::eDeviceLocal});
         } else if (device->uma) {
