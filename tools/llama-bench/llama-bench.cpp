@@ -1282,6 +1282,13 @@ struct cmd_params_instance {
         cparams.type_k          = type_k;
         cparams.type_v          = type_v;
         cparams.offload_kqv     = !no_kv_offload;
+        if (tensor_buft_overrides.empty()) {
+            cparams.tensor_buft_overrides = nullptr;
+        } else {
+            GGML_ASSERT(tensor_buft_overrides.back().pattern == nullptr &&
+                        "Tensor buffer overrides not terminated with empty pattern");
+            cparams.tensor_buft_overrides = tensor_buft_overrides.data();
+        }
         cparams.flash_attn_type = flash_attn;
         cparams.embeddings      = embeddings;
         cparams.op_offload      = !no_op_offload;

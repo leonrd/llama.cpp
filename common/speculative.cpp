@@ -3236,7 +3236,6 @@ common_params common_base_params_to_speculative(const common_params & params) {
         }
         result.model                 = params_spec.mparams;
         result.n_gpu_layers          = params_spec.n_gpu_layers;
-        result.tensor_buft_overrides = params_spec.tensor_buft_overrides;
         // the mapped K/V file is for the target model (and its MTP head)
         result.kv_offload_dir.clear();
 
@@ -3254,6 +3253,7 @@ common_params common_base_params_to_speculative(const common_params & params) {
         }
     }
 
+    result.tensor_buft_overrides = params_spec.tensor_buft_overrides;
     result.cache_type_k  = params_spec.cache_type_k;
     result.cache_type_v  = params_spec.cache_type_v;
     result.n_outputs_max = params.n_parallel;

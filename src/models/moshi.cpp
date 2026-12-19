@@ -57,6 +57,7 @@ llama_memory_i * llama_model_moshi::create_memory(const llama_memory_params & pa
             params.type_v,
             !cparams.flash_attn,
             cparams.offload_kqv,
+            cparams.tensor_buft_overrides,
             cparams.kv_unified,
             cparams.n_ctx_seq,
             cparams.n_seq_max,
